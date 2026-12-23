@@ -1,0 +1,205 @@
+# Read-only checks. Agents pick these by name; they cannot run anything else
+# before approval. Add your own here. Keep every entry read-only.
+# role: grid | oracle | root     env: none | grid | db
+# platforms: leave out for both, or ["onprem"] / ["exacs"]
+
+[cluster_status]
+about = "CRS health on all nodes"
+role = "grid"
+env = "grid"
+command = "crsctl check cluster -all; crsctl stat res -t"
+
+[grid_version]
+about = "Active and software Grid version, cluster patch state"
+role = "grid"
+env = "grid"
+command = "olsnodes -n -s; crsctl query crs activeversion -f; crsctl query crs softwareversion -all; crsctl query crs releasepatch"
+
+[grid_patches]
+about = "Patches and OPatch version in the Grid home"
+role = "grid"
+env = "grid"
+command = "$ORACLE_HOME/OPatch/opatch version; $ORACLE_HOME/OPatch/opatch lspatches"
+
+[asm_diskgroups]
+about = "ASM disk group space and state"
+role = "grid"
+env = "grid"
+command = "asmcmd lsdg"
+
+[db_status]
+about = "Database instances, services and config from srvctl"
+role = "oracle"
+env = "db"
+command = "srvctl status database -d {db_unique_name} -v; srvctl status service -d {db_unique_name}; srvctl config database -d {db_unique_name}"
+
+[db_patches]
+about = "Patches and OPatch version in the database home"
+role = "oracle"
+env = "db"
+command = "$ORACLE_HOME/OPatch/opatch version; $ORACLE_HOME/OPatch/opatch lspatches"
+
+[db_instances]
+about = "Instance status, role, open mode, version"
+role = "oracle"
+env = "db"
+sql = """select inst_id, instance_name, status, version_full, startup_time from gv$instance;
+select name, db_unique_name, database_role, open_mode, log_mode, force_logging, flashback_on from v$database;
+select con_id, name, open_mode, restricted from v$containers;"""
+
+[db_sqlpatch]
+about = "datapatch history and registry components"
+role = "oracle"
+env = "db"
+sql = """select patch_id, action, status, action_time, description from dba_registry_sqlpatch order by action_time;
+select comp_id, version_full, status from dba_registry;"""
+
+[db_invalid_objects]
+about = "Invalid objects by container and owner"
+role = "oracle"
+env = "db"
+sql = "select con_id, owner, count(*) cnt from cdb_objects where status='INVALID' group by con_id, owner order by 3 desc;"
+
+[tablespace_usage]
+about = "Tablespace used percent against max size, all containers"
+role = "oracle"
+env = "db"
+sql = """select c.name container, m.tablespace_name, round(m.used_percent,1) used_pct,
+round(m.used_space*t.block_size/1073741824,1) used_gb, round(m.tablespace_size*t.block_size/1073741824,1) max_gb, t.bigfile
+from cdb_tablespace_usage_metrics m join cdb_tablespaces t on t.con_id=m.con_id and t.tablespace_name=m.tablespace_name
+join v$containers c on c.con_id=m.con_id order by 3 desc;"""
+
+[datafiles]
+about = "Datafile size and autoextend by container"
+role = "oracle"
+env = "db"
+sql = """select c.name container, d.file_id, d.tablespace_name, d.file_name, round(d.bytes/1073741824,1) gb,
+d.autoextensible, round(d.maxbytes/1073741824,1) max_gb from cdb_data_files d join v$containers c on c.con_id=d.con_id order by 1,3,2;
+show parameter db_create_file_dest"""
+
+[recovery_area]
+about = "FRA usage and archive destination status"
+role = "oracle"
+env = "db"
+sql = """select name, round(space_limit/1073741824) limit_gb, round(space_used/1073741824) used_gb, round(space_reclaimable/1073741824) reclaimable_gb from v$recovery_file_dest;
+select * from v$recovery_area_usage;
+select dest_id, status, destination, error from v$archive_dest_status where status<>'INACTIVE';"""
+
+[blocking_sessions]
+about = "Blocked and blocking sessions with SQL id"
+role = "oracle"
+env = "db"
+sql = """select inst_id, sid, serial#, username, status, event, seconds_in_wait, blocking_instance, blocking_session, final_blocking_instance, final_blocking_session, sql_id, module
+from gv$session where blocking_session is not null or (inst_id,sid) in (select final_blocking_instance, final_blocking_session from gv$session where final_blocking_session is not null);"""
+
+[active_waits]
+about = "Current non-idle waits and top SQL ids"
+role = "oracle"
+env = "db"
+sql = """select inst_id, wait_class, event, sql_id, count(*) sessions, max(seconds_in_wait) max_wait from gv$session
+where status='ACTIVE' and wait_class<>'Idle' and type='USER' group by inst_id, wait_class, event, sql_id order by 5 desc fetch first 40 rows only;"""
+
+[long_operations]
+about = "Running long operations"
+role = "oracle"
+env = "db"
+sql = "select inst_id, sid, opname, target, round(sofar/totalwork*100,1) pct, time_remaining from gv$session_longops where totalwork>0 and sofar<totalwork;"
+
+[resource_limits]
+about = "Processes, sessions and other limits; memory parameters"
+role = "oracle"
+env = "db"
+sql = """select inst_id, resource_name, current_utilization, max_utilization, limit_value from gv$resource_limit where resource_name in ('processes','sessions','enqueue_locks','parallel_max_servers');
+select inst_id, name, display_value from gv$parameter where name in ('sga_target','pga_aggregate_target','pga_aggregate_limit','processes','cpu_count') order by 2,1;"""
+
+[dataguard_status]
+about = "Data Guard lag, apply processes and archive gaps"
+role = "oracle"
+env = "db"
+sql = """select name, value, time_computed from v$dataguard_stats;
+select name, role, action, thread#, sequence# from v$dataguard_process;
+select * from v$archive_gap;"""
+
+[rman_backups]
+about = "RMAN jobs of the last 7 days"
+role = "oracle"
+env = "db"
+sql = "select start_time, end_time, input_type, status, round(output_bytes/1073741824,1) output_gb from v$rman_backup_job_details where start_time>sysdate-7 order by start_time;"
+
+[alert_log]
+about = "Last 300 alert log lines of the instance on this host"
+role = "oracle"
+env = "db"
+command = "tail -300 \"$(ls -t $($ORACLE_HOME/bin/orabase)/diag/rdbms/*/$ORACLE_SID/trace/alert_$ORACLE_SID.log | head -1)\""
+
+[crs_alert_log]
+about = "Last 200 lines of the Clusterware alert log"
+role = "grid"
+env = "grid"
+command = "tail -200 \"$($ORACLE_HOME/bin/orabase)/diag/crs/$(hostname -s)/crs/trace/alert.log\""
+
+[os_health]
+about = "Load, memory, huge pages, disk space"
+role = "root"
+env = "none"
+command = "uptime; free -g; grep -i huge /proc/meminfo; df -hP"
+
+[os_messages]
+about = "Last 200 lines of /var/log/messages"
+role = "root"
+env = "none"
+command = "tail -200 /var/log/messages"
+
+[image_version]
+about = "Exadata image version and history on this database node"
+role = "root"
+env = "none"
+command = "imageinfo; imagehistory"
+
+[staged_patches]
+about = "Patch files staged on this node"
+role = "root"
+env = "none"
+command = "ls -ld /u01/patches/* /u02/patches/* /u01/stage/* /u02/stage/* /u01/install/* 2>/dev/null; true"
+
+[cell_image_versions]
+about = "Image version of all storage cells"
+role = "root"
+env = "none"
+platforms = ["onprem"]
+command = "dcli -g {cell_group} -l root 'imageinfo -ver'"
+
+[cell_health]
+about = "Cell services, open alerts and disks that are not normal"
+role = "root"
+env = "none"
+platforms = ["onprem"]
+command = "dcli -g {cell_group} -l root \"cellcli -e list cell attributes name,cellsrvStatus,msStatus,rsStatus; cellcli -e list alerthistory where endTime=null and severity!=clear; cellcli -e list physicaldisk where status!=normal\""
+
+[cell_griddisks]
+about = "Grid disks that are not ONLINE or not safe to deactivate (needed before rolling cell patching)"
+role = "root"
+env = "none"
+platforms = ["onprem"]
+command = "dcli -g {cell_group} -l root \"cellcli -e list griddisk attributes name,asmmodestatus,asmdeactivationoutcome\" | grep -v 'ONLINE.*Yes' || echo 'all grid disks ONLINE and deactivation outcome Yes'"
+
+[exacs_homes]
+about = "ExaCS database homes and databases"
+role = "root"
+env = "none"
+platforms = ["exacs"]
+command = "dbaascli system getDBHomes; dbaascli system getDatabases"
+
+[exacs_images]
+about = "Software images available on ExaCS, and dbaascli version"
+role = "root"
+env = "none"
+platforms = ["exacs"]
+command = "dbaascli --version; dbaascli cswlib showImages"
+
+[exacs_syntax]
+about = "Exact dbaascli patch and upgrade syntax installed on this node. Run before planning any dbaascli command"
+role = "root"
+env = "none"
+platforms = ["exacs"]
+command = "for c in 'grid patch' 'grid upgrade' 'dbHome patch' 'database move' 'database runDatapatch' 'admin updateStack'; do echo \"== dbaascli $c\"; dbaascli $c --help; done"

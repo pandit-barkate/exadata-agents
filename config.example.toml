@@ -1,0 +1,67 @@
+# Copy to config.toml and edit. Never put passwords here.
+
+# dry_run: real tickets, real read-only checks, no changes on servers, no ticket updates
+# live:    approved steps are executed and tickets are updated
+mode = "dry_run"
+
+[claude]
+command = "claude"
+model = "opus"            # "sonnet" is cheaper
+timeout_seconds = 900
+
+[servicenow]
+url = "https://yourinstance.service-now.com"
+# Login comes from environment: SNOW_USER + SNOW_PASSWORD, or SNOW_TOKEN
+auto_resolve = false      # true: set incident to Resolved after successful validation
+close_code = "Solution provided"
+change_implement_state = "-1"
+
+[[servicenow.sources]]
+table = "incident"
+query = "active=true^stateIN1,2^assignment_group.name=Oracle Exadata DBA"
+
+# [[servicenow.sources]]
+# table = "change_request"
+# query = "active=true^stateIN-2,-1^assignment_group.name=Oracle Exadata DBA"
+
+[records]
+directory = "records"
+git_remote = ""           # PRIVATE GitHub repo, e.g. git@github.com:me/exadata-tickets.git
+
+[approval]
+valid_hours = 24
+# These need an approved ServiceNow change, and run only inside its window
+change_required_for = ["database_patching", "grid_patching", "grid_upgrade", "image_patching", "image_upgrade"]
+
+# Inventory. Agents can only touch hosts and databases listed here.
+# ssh is any target your ssh client understands. The login user needs
+# passwordless sudo to the oracle, grid and root users used below.
+
+[clusters.prod-onprem]
+platform = "onprem"
+grid_home = "/u01/app/19.0.0.0/grid"
+grid_user = "grid"
+oracle_user = "oracle"
+cell_group = "/root/cell_group"
+
+[clusters.prod-onprem.nodes]
+exadb01 = { ssh = "dbaops@exadb01.example.com", asm_sid = "+ASM1" }
+exadb02 = { ssh = "dbaops@exadb02.example.com", asm_sid = "+ASM2" }
+
+[clusters.prod-onprem.databases.FINPRD]
+oracle_home = "/u01/app/oracle/product/19.0.0.0/dbhome_1"
+instances = { exadb01 = "FINPRD1", exadb02 = "FINPRD2" }
+
+[clusters.prod-exacs]
+platform = "exacs"
+grid_home = "/u01/app/19.0.0.0/grid"
+grid_user = "grid"
+oracle_user = "oracle"
+
+[clusters.prod-exacs.nodes]
+exacs-node1 = { ssh = "opc@exacs-node1", asm_sid = "+ASM1" }
+exacs-node2 = { ssh = "opc@exacs-node2", asm_sid = "+ASM2" }
+
+[clusters.prod-exacs.databases.CRMPRD]
+oracle_home = "/u02/app/oracle/product/19.0.0.0/dbhome_1"
+instances = { exacs-node1 = "CRMPRD1", exacs-node2 = "CRMPRD2" }
