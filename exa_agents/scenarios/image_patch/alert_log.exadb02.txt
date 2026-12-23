@@ -1,0 +1,2 @@
+2026-12-19T22:00:07.114203+05:30
+Thread 2 advanced to log sequence 48 (LGWR switch)

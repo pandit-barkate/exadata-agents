@@ -1,0 +1,15 @@
+2026-11-14 23:41:07 +0530 [INFO] Backup utility started: /opt/oracle.SupportTools/dbserver_backup.sh
+2026-11-14 23:41:12 +0530 [INFO] Active system partition on device: /dev/mapper/VGExaDb-LVDbSys1
+2026-11-14 23:41:12 +0530 [INFO] Inactive system partition on device: /dev/mapper/VGExaDb-LVDbSys2
+2026-11-14 23:41:40 +0530 [INFO] Remove volume LVDoNotRemoveOrUse
+2026-11-14 23:41:42 +0530 [INFO] Create snapshot of the active system partition: LVDbSys1Snap
+2026-11-14 23:41:44 +0530 [INFO] Mount snapshot to /mnt_snap
+2026-11-14 23:41:45 +0530 [INFO] Begin copying of the active root filesystem to the inactive partition
+2026-11-14 23:52:19 +0530 [ERROR] Interrupted by signal TERM
+2026-12-19 22:09:49 +0530 [INFO] Backup utility started: /opt/oracle.SupportTools/dbserver_backup.sh
+2026-12-19 22:09:55 +0530 [INFO] Active system partition on device: /dev/mapper/VGExaDb-LVDbSys1
+2026-12-19 22:09:55 +0530 [INFO] Inactive system partition on device: /dev/mapper/VGExaDb-LVDbSys2
+2026-12-19 22:10:24 +0530 [INFO] Create snapshot of the active system partition: LVDbSys1Snap
+2026-12-19 22:10:25 +0530 [ERROR]   Logical Volume "LVDbSys1Snap" already exists in volume group "VGExaDb"
+2026-12-19 22:10:25 +0530 [ERROR] Unable to create snapshot of /dev/mapper/VGExaDb-LVDbSys1
+2026-12-19 22:10:26 +0530 [ERROR] Backup of root /dev/mapper/VGExaDb-LVDbSys1 and boot partitions failed

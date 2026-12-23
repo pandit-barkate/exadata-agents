@@ -1,13 +1,15 @@
 """Practice run with a made-up ticket and a simulated Exadata. Nothing real is contacted."""
+import json
+import re
 from datetime import timedelta
 
-from .config import Inventory
+from .config import HERE, Inventory
 from .orchestrator import now
-from .remote import Remote
+from .remote import Remote, StepFailed
 
 CONFIG = {
     "mode": "live",
-    "approval": {"valid_hours": 24, "change_required_for": ["database_patching"]},
+    "approval": {"valid_hours": 24, "change_required_for": ["database_patching", "image_patching"]},
     "clusters": {"demo": {
         "platform": "onprem", "grid_home": "/u01/app/19.0.0.0/grid", "cell_group": "/root/cell_group",
         "nodes": {"exadb01": {"ssh": "demo", "asm_sid": "+ASM1"}, "exadb02": {"ssh": "demo", "asm_sid": "+ASM2"}},
@@ -50,8 +52,10 @@ STEP = {"title": "Add a datafile to FINDATA in FINPDB1", "host": "exadb01", "rol
 
 
 class DemoServiceNow:
+    ticket = TICKET
+
     def new_tickets(self):
-        return [TICKET]
+        return [self.ticket]
 
     def change_window(self, number):
         return True, now() - timedelta(hours=1), now() + timedelta(hours=4)
@@ -81,6 +85,49 @@ class DemoRemote(Remote):
         log(f"  simulated as {user} on {host}")
         self.changed = self.changed or "add datafile" in script.lower()
         return "Session altered.\nTablespace altered."
+
+
+class ImagePatchRemote(DemoRemote):
+    """Node image update that fails in the backup phase. It succeeds only after the real cause is removed."""
+    folder = HERE / "scenarios" / "image_patch"
+    snapshot_removed = False
+
+    def run_check(self, name, host, db=""):
+        result = super().run_check(name, host, db)
+        if result["rc"] == 0:
+            names = [f"{name}.{host}.after.txt"] if self.changed else []
+            for file in names + [f"{name}.{host}.txt"]:
+                if (self.folder / file).exists():
+                    result["output"] = (self.folder / file).read_text()
+                    break
+        return result
+
+    def run_job(self, host, user, script, job, timeout_minutes, log=print):
+        log(f"  simulated as {user} on {host}")
+        return self.simulate_step(host, script)
+
+    def simulate_step(self, host, script):
+        code = "\n".join(line for line in script.splitlines() if not line.lstrip().startswith("#"))
+        out = ["[simulator: exit code 0. Output of commands other than lvremove and patchmgr is not simulated]"]
+        if host == "exadb02" and re.search(r"\blvremove\b[^\n]*LVDbSys1Snap", code):
+            self.snapshot_removed = True
+            out.append('  Logical volume "LVDbSys1Snap" successfully removed.')
+        if re.search(r"patchmgr\b[^\n]*--precheck", code.replace("\\\n", " ")):
+            out.append("SUCCESS: dbnodeupdate.sh running a precheck on node(s).\nSUCCESS: Completed run of command: patchmgr precheck")
+        if re.search(r"patchmgr\b[^\n]*--upgrade", code.replace("\\\n", " ")):
+            if not self.snapshot_removed:
+                raise StepFailed("exit code 1", "FAILED : dbnodeupdate.sh backup failed on one or more nodes")
+            self.changed = True
+            out.append("SUCCESS: dbnodeupdate.sh running a backup on 1 node(s).\nSUCCESS: Initiate update on node(s).\n"
+                       "SUCCESS: Initiate reboot on node(s).\nSUCCESS: Initiate completion step from dbnodeupdate.sh on node(s)\n"
+                       "INFO   : SUMMARY FOR ALL NODES: exadb02 has state: SUCCESS")
+        return "\n".join(out)
+
+
+def image_patch():
+    snow = DemoServiceNow()
+    snow.ticket = json.loads((ImagePatchRemote.folder / "ticket.json").read_text())
+    return snow, ImagePatchRemote
 
 
 class DemoClaude:

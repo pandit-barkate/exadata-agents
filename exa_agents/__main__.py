@@ -61,17 +61,20 @@ def check_setup(orch):
             test(f"{host} as {user}", login)
 
 
-def run_demo(use_claude):
+def run_demo(use_claude, scenario):
     directory = Path("demo_records")
     if directory.exists():
         shutil.rmtree(directory)
-    checks = cfg.load_checks()
-    orch = Orchestrator(demo.CONFIG, Claude({}) if use_claude else demo.DemoClaude(), demo.DemoServiceNow(),
-                        demo.DemoRemote(demo.CONFIG["inventory"], checks), Records(directory))
+    if scenario == "image_patch":
+        (snow, remote), use_claude = demo.image_patch(), True
+    else:
+        snow, remote = demo.DemoServiceNow(), demo.DemoRemote
+    orch = Orchestrator(demo.CONFIG, Claude({}) if use_claude else demo.DemoClaude(), snow,
+                        remote(demo.CONFIG["inventory"], cfg.load_checks()), Records(directory))
     orch.run_all()
-    number = demo.TICKET["number"]
+    number = snow.ticket["number"]
     if orch.records.load(number)["stage"] == "awaiting_approval":
-        approve(orch, number)
+        approve(orch, number, "CHG0040012" if scenario == "image_patch" else "")
     print(status_text(orch.records.all()))
     print(f"Records are in {directory.resolve()}")
 
@@ -82,6 +85,8 @@ def main():
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("demo", help="practice run, nothing real is contacted")
     p.add_argument("--claude", action="store_true", help="use real Claude answers on the simulated Exadata")
+    p.add_argument("--scenario", choices=["tablespace", "image_patch"], default="tablespace",
+                   help="image_patch: node image update fails, always uses real Claude")
     sub.add_parser("check", help="test Claude, ServiceNow, GitHub and SSH access")
     p = sub.add_parser("run", help="pick up tickets and work on them")
     p.add_argument("--every", type=int, metavar="MINUTES", help="keep running")
@@ -99,7 +104,7 @@ def main():
     args = parser.parse_args()
 
     if args.cmd == "demo":
-        return run_demo(args.claude)
+        return run_demo(args.claude, args.scenario)
     orch = build(args.config)
     if args.cmd == "check":
         check_setup(orch)

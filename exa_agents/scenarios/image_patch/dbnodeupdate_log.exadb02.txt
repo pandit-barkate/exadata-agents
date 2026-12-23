@@ -1,0 +1,10 @@
+[1766162754][2026-12-19 22:05:54 +0530][INFO][./dbnodeupdate.sh][main][]  Start logging: runid: 191226220552
+[1766162754][2026-12-19 22:05:55 +0530][INFO][./dbnodeupdate.sh][DiaryEntry][]  Entering ValidateHWModel. Physical database server.
+[1766162761][2026-12-19 22:06:01 +0530][INFO][./dbnodeupdate.sh][main][]  Current image version: 25.2.12.0.0.260815  Target image version: 25.2.15.0.0.261114
+[1766162802][2026-12-19 22:06:42 +0530][INFO][./dbnodeupdate.sh][CheckActiveNFS][]  No active NFS or ACFS mounts found
+[1766162871][2026-12-19 22:07:51 +0530][INFO][./dbnodeupdate.sh][YumDepCheck][]  Performing package dependency check: exact
+[1766162964][2026-12-19 22:09:24 +0530][INFO][./dbnodeupdate.sh][YumDepCheck][]  Exact package dependency check succeeded
+[1766162985][2026-12-19 22:09:45 +0530][INFO][./dbnodeupdate.sh][main][]  Prereq check finished successfully
+[1766162988][2026-12-19 22:09:48 +0530][INFO][./dbnodeupdate.sh][BackupNode][]  Performing filesystem backup to /dev/mapper/VGExaDb-LVDbSys2. Avg. 30 minutes (maximum 120) depends per environment
+[1766163031][2026-12-19 22:10:31 +0530][ERROR][./dbnodeupdate.sh][BackupNode][]  Backup failed investigate logfiles /var/log/cellos/dbnodeupdate.log and /var/log/cellos/dbserver_backup.sh.log
+[1766163031][2026-12-19 22:10:31 +0530][INFO][./dbnodeupdate.sh][main][]  No packages were changed. Oracle Clusterware was not stopped.

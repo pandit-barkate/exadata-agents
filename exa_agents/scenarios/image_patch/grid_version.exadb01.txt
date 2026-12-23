@@ -1,0 +1,3 @@
+exadb01 1 Active
+exadb02 2 Active
+Oracle Clusterware active version on the cluster is [19.0.0.0.0]. The cluster upgrade state is [NORMAL]. The cluster active patch level is [3976270074].

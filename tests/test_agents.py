@@ -276,6 +276,23 @@ class RealJobs(Base):
         self.assertEqual(self.local.run_check("nope", "exadb01")["rc"], -1)
 
 
+class ImagePatch(unittest.TestCase):
+    def test_upgrade_fails_until_snapshot_is_removed(self):
+        r = demo.ImagePatchRemote(INV, CHECKS)
+        upgrade = "cd /u01/patches/d\n./patchmgr --dbnodes g \\\n --upgrade --rolling"
+        with self.assertRaises(StepFailed):
+            r.simulate_step("exadb01", upgrade)
+        r.simulate_step("exadb02", "lvremove -f /dev/VGExaDb/LVDbSys1Snap")
+        self.assertIn("25.2.12", r.run_check("image_version", "exadb02")["output"])
+        r.simulate_step("exadb01", upgrade)
+        self.assertIn("25.2.15", r.run_check("image_version", "exadb02")["output"])
+        self.assertNotIn("Snap ", r.run_check("lvm_layout", "exadb02")["output"])
+
+    def test_scenario_files_match_checks(self):
+        for f in demo.ImagePatchRemote.folder.glob("*.txt"):
+            self.assertIn(f.name.split(".")[0], CHECKS)
+
+
 class Other(unittest.TestCase):
     def test_example_config(self):
         cfg.load("config.example.toml")

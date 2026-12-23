@@ -1,0 +1,17 @@
+  LV                 VG      Attr       LSize   Origin   Snap%  CTime
+  LVDbHome           VGExaDb -wi-ao---- 80.00g                  2024-03-02 11:20:41 +0530
+  LVDbOra1           VGExaDb -wi-ao---- 250.00g                 2024-03-02 11:20:38 +0530
+  LVDbSwap1          VGExaDb -wi-ao---- 16.00g                  2024-03-02 11:20:30 +0530
+  LVDbSys1           VGExaDb -wi-ao---- 15.00g                  2024-03-02 11:20:32 +0530
+  LVDbSys2           VGExaDb -wi-a----- 15.00g                  2024-03-02 11:20:33 +0530
+  LVDbTmp            VGExaDb -wi-ao---- 3.00g                   2024-03-02 11:20:42 +0530
+  LVDbVar1           VGExaDb -wi-ao---- 10.00g                  2024-03-02 11:20:35 +0530
+  LVDbVar2           VGExaDb -wi-a----- 10.00g                  2024-03-02 11:20:36 +0530
+  LVDoNotRemoveOrUse VGExaDb -wi-a----- 2.00g                   2026-12-19 23:35:10 +0530
+  VG      #PV #LV #SN Attr   VSize VFree
+  VGExaDb   1  9   0 wz--n- 3.27t 2.88t
+/        /dev/mapper/VGExaDb-LVDbSys1 xfs
+/home    /dev/mapper/VGExaDb-LVDbHome xfs
+/tmp     /dev/mapper/VGExaDb-LVDbTmp  xfs
+/u01     /dev/mapper/VGExaDb-LVDbOra1 xfs
+/var     /dev/mapper/VGExaDb-LVDbVar1 xfs

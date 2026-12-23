@@ -1,0 +1,39 @@
+/u01/patches/dbserver_patch_261120/patchmgr.log
+2026-12-19 22:04:11 +0530        :Working: Verify SSH equivalence for the root user to node(s)
+2026-12-19 22:04:14 +0530        :INFO   : SSH equivalency verified to host exadb02
+2026-12-19 22:04:15 +0530        :SUCCESS: Verify SSH equivalence for the root user to node(s)
+************************************************************************************************************
+NOTE    patchmgr release: 25.261120 (always check MOS 1553103.1 for the latest release of dbserver.patch.zip)
+NOTE
+NOTE    Database nodes will be updated in a rolling fashion.
+NOTE
+WARNING Do not interrupt the patchmgr session.
+WARNING Do not resize the screen. It may disturb the screen layout.
+WARNING Do not reboot database nodes during update or rollback.
+WARNING Do not open logfiles in write mode and do not try to alter them.
+************************************************************************************************************
+2026-12-19 22:04:16 +0530        :INFO   : Command line: ./patchmgr --dbnodes /root/dbs_group_exadb02 --upgrade --repo /u01/patches/exadata_ol8_25.2.15.0.0.261114_Linux-x86-64.zip --target_version 25.2.15.0.0.261114 --rolling --log_dir auto
+2026-12-19 22:04:16 +0530        :INFO   : Nodes to update: exadb02
+2026-12-19 22:04:21 +0530        :Working: Initiate prepare steps on node(s).
+2026-12-19 22:04:26 +0530        :Working: Check free space on node(s).
+2026-12-19 22:04:38 +0530        :SUCCESS: Check free space on node(s).
+2026-12-19 22:05:52 +0530        :SUCCESS: Initiate prepare steps on node(s).
+2026-12-19 22:05:52 +0530        :Working: Initiate update on 1 node(s).
+2026-12-19 22:05:52 +0530        :Working: dbnodeupdate.sh running a precheck on node(s).
+2026-12-19 22:09:47 +0530        :SUCCESS: dbnodeupdate.sh running a precheck on node(s).
+2026-12-19 22:09:47 +0530        :Working: dbnodeupdate.sh running a backup on 1 node(s).
+2026-12-19 22:10:33 +0530        :ERROR  : dbnodeupdate.sh running a backup on node(s).
+2026-12-19 22:10:33 +0530        :FAILED : dbnodeupdate.sh backup failed on one or more nodes
+
+SUMMARY OF WARNINGS AND ERRORS FOR exadb02:
+
+exadb02: ERROR: Backup failed investigate logfiles /var/log/cellos/dbnodeupdate.log and /var/log/cellos/dbserver_backup.sh.log
+
+2026-12-19 22:10:35 +0530        :INFO   : SUMMARY FOR ALL NODES:
+2026-12-19 22:10:35 +0530        :ERROR  : exadb02 has state: FAILED (dbnodeupdate.sh backup)
+2026-12-19 22:10:35 +0530        :FAILED : For details, check the following files in /u01/patches/dbserver_patch_261120/patchmgr_log_191226220416:
+2026-12-19 22:10:35 +0530        :FAILED :  - exadb02_dbnodeupdate.log
+2026-12-19 22:10:35 +0530        :FAILED :  - patchmgr.log
+2026-12-19 22:10:35 +0530        :FAILED :  - patchmgr.trc
+2026-12-19 22:10:35 +0530        :INFO   : Exit status:1
+2026-12-19 22:10:35 +0530        :INFO   : Exiting.

@@ -1,0 +1,6 @@
+ 22:40:12 up 98 days, load average: 3.10, 3.42, 3.55
+Mem: total 755 used 402 free 288 available 340
+/dev/mapper/VGExaDb-LVDbSys1  15G  6.9G  8.2G  46% /
+/dev/mapper/VGExaDb-LVDbVar1  10G  3.4G  6.7G  34% /var
+/dev/mapper/VGExaDb-LVDbOra1 250G  121G  130G  49% /u01
+/dev/sda1                    509M  212M  298M  42% /boot

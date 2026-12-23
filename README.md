@@ -21,6 +21,9 @@ Practice run, nothing real is contacted:
 
     python3 -m exa_agents demo
     python3 -m exa_agents demo --claude
+    python3 -m exa_agents demo --scenario image_patch
+
+image_patch is a failed database node image update, 25.2.12 to 25.2.15, with made-up patchmgr logs in exa_agents/scenarios/image_patch. It uses real Claude.
 
 Real setup:
 

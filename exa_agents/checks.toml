@@ -203,3 +203,33 @@ role = "root"
 env = "none"
 platforms = ["exacs"]
 command = "for c in 'grid patch' 'grid upgrade' 'dbHome patch' 'database move' 'database runDatapatch' 'admin updateStack'; do echo \"== dbaascli $c\"; dbaascli $c --help; done"
+
+[patchmgr_log]
+about = "Newest patchmgr.log on this host. Run on the driving host patchmgr was started from"
+role = "root"
+env = "none"
+command = "f=$(find /u01 /u02 /root /tmp -maxdepth 6 -name patchmgr.log -printf '%T@ %p\\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-); if [ -n \"$f\" ]; then echo \"$f\"; tail -400 \"$f\"; else echo 'no patchmgr.log found'; fi"
+
+[dbnodeupdate_log]
+about = "Last 200 lines of dbnodeupdate.log. Run on the database node being updated"
+role = "root"
+env = "none"
+command = "tail -200 /var/log/cellos/dbnodeupdate.log"
+
+[dbserver_backup_log]
+about = "Last 100 lines of the node OS backup log. Run on the database node being updated"
+role = "root"
+env = "none"
+command = "tail -100 /var/log/cellos/dbserver_backup.sh.log"
+
+[lvm_layout]
+about = "Logical volumes with creation time and origin, free space in the volume group, LVM mounts"
+role = "root"
+env = "none"
+command = "lvs -a -o lv_name,vg_name,lv_attr,lv_size,origin,snap_percent,lv_time; vgs; findmnt -l -o TARGET,SOURCE,FSTYPE | grep -E 'VGExaDb|snap'; true"
+
+[patch_processes]
+about = "patchmgr, dbnodeupdate or node backup processes still running"
+role = "root"
+env = "none"
+command = "ps -eo pid,lstart,args | grep -E 'patchmgr|dbnodeupdate|dbserver_backup' | grep -v grep || echo 'none running'"

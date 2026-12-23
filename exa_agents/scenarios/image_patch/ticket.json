@@ -1,0 +1,4 @@
+{"number": "INC0010002", "sys_id": "00000000000000000000000000000001", "table": "incident", "priority": "2 - High", "state": "New",
+ "short_description": "Exadata database node image update from 25.2.12 to 25.2.15 failed on exadb02",
+ "description": "Rolling database node update under CHG0040012. Target version 25.2.15.0.0.261114. patchmgr was started from exadb01 against exadb02 and stopped with a failure. Precheck was successful the day before. exadb01 is to be updated later under a separate change. Please find the cause and complete the update of exadb02. The change window is still open.",
+ "opened_at": "2026-12-19 22:31:00", "cmdb_ci": "exadb02"}

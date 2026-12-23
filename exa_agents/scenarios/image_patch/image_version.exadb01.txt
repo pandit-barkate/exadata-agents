@@ -1,0 +1,7 @@
+Kernel version: 5.15.0-310.7.1.el8uek.x86_64 #2 SMP x86_64
+Image kernel version: 5.15.0-310.7.1.el8uek
+Image version: 25.2.12.0.0.260815
+Image activated: 2026-09-12 01:22:10 +0530
+Image status: success
+Node type: COMPUTE
+System partition on device: /dev/mapper/VGExaDb-LVDbSys1
